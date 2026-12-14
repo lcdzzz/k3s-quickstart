@@ -1,0 +1,7 @@
+# k3s 集群配置（SPRING_PROFILES_ACTIVE=k8s）
+AUTH_SERVICE_URI: http://auth-service:8081
+PRODUCT_SERVICE_URI: http://product-service:8082
+
+logging:
+  level:
+    com.k3sshop: INFO

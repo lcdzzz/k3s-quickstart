@@ -1,0 +1,130 @@
+<mxfile host="Electron" agent="Antigravity">
+  <diagram id="k3s-shop-arch" name="k3s 轻量级微服务实战架构图（含 Part 3 清单映射）">
+    <mxGraphModel dx="1320" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="960" math="0" shadow="0" adaptiveColors="auto">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" parent="1" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#1B1F24;html=1;" value="k3s 微服务实战架构图 &amp;amp; Part 3 清单映射（00 ~ 07 YAML）" vertex="1">
+          <mxGeometry height="36" width="1080" x="40" y="14" as="geometry" />
+        </mxCell>
+
+        <!-- External Top Row -->
+        <mxCell id="client" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#E7F6EC;strokeColor=#52B788;strokeWidth=1.5;fontColor=#1B1F24;" value="&lt;b&gt;用户浏览器（Mac）&lt;/b&gt;&lt;br&gt;&lt;small&gt;HTTP · http://&amp;lt;MASTER_IP&amp;gt;（同源零跨域）&lt;/small&gt;" vertex="1">
+          <mxGeometry height="62" width="280" x="80" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="registry" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;fillColor=#F2F4F7;strokeColor=#98A2B3;strokeWidth=1.5;fontColor=#1B1F24;" value="&lt;b&gt;公网镜像仓库&lt;/b&gt;&lt;br&gt;&lt;small&gt;阿里云 ACR / Docker Hub · linux/arm64&lt;/small&gt;" vertex="1">
+          <mxGeometry height="62" width="300" x="780" y="64" as="geometry" />
+        </mxCell>
+
+        <!-- k3s Cluster Container -->
+        <mxCell id="cluster" parent="1" style="swimlane;startSize=34;rounded=1;fillColor=#F8FAFC;strokeColor=#6B9BF2;strokeWidth=2;fontSize=13;fontStyle=1;fontColor=#1B1F24;html=1;pointerEvents=0;" value="Mac 本地 Multipass 3 节点 k3s 集群（6C / 6G / 45G）  |  [00-namespace.yaml] Namespace: k3s-shop" vertex="1">
+          <mxGeometry height="586" width="1080" x="40" y="154" as="geometry" />
+        </mxCell>
+
+        <!-- Master Node -->
+        <mxCell id="master" parent="cluster" style="swimlane;startSize=28;rounded=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1.2;fontSize=12;fontStyle=1;fontColor=#1B1F24;html=1;pointerEvents=0;" value="Master 节点：k3s（2C / 2G / 15G · 控制面与集群入口，不跑业务 Pod）" vertex="1">
+          <mxGeometry height="126" width="1040" x="20" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="ingress" parent="master" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#FFF8E6;strokeColor=#E6A23C;strokeWidth=1.5;fontColor=#1B1F24;" value="&lt;b&gt;[07-ingress.yaml] Traefik Ingress&lt;/b&gt;&lt;br&gt;Ingress: k3s-shop-ingress · :80&lt;br&gt;&lt;small&gt;/api (Prefix 透传) → gateway | / → frontend&lt;/small&gt;" vertex="1">
+          <mxGeometry height="74" width="310" x="24" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="control" parent="master" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#EEF4FF;strokeColor=#7AA7F7;strokeWidth=1.2;fontColor=#1B1F24;" value="&lt;b&gt;k3s Server 内置组件（kube-system）&lt;/b&gt;&lt;br&gt;API Server · CoreDNS · metrics-server&lt;br&gt;&lt;small&gt;Service DNS 替代 Nacos · local-path 存储&lt;/small&gt;" vertex="1">
+          <mxGeometry height="74" width="330" x="364" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="portainer" parent="master" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#FFF1E6;strokeColor=#ED8936;strokeWidth=1.2;fontColor=#1B1F24;" value="&lt;b&gt;Portainer CE（Part 4 可选）&lt;/b&gt;&lt;br&gt;Namespace: portainer · 1Gi PVC&lt;br&gt;&lt;small&gt;NodePort :30779 · 可视化运维面板&lt;/small&gt;" vertex="1">
+          <mxGeometry height="74" width="290" x="724" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="e_portainer" edge="1" parent="master" source="portainer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#8A94A6;fontColor=#5A626E;fontSize=11;defaultLabelBackgroundColor=page;" target="control" value="管理 API">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Worker Nodes -->
+        <mxCell id="workers" parent="cluster" style="swimlane;startSize=28;rounded=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1.2;fontSize=12;fontStyle=1;fontColor=#1B1F24;html=1;pointerEvents=0;" value="Worker 节点：worker1 &amp;amp; worker2（各 2C / 2G / 15G · 标签 node-role=app · nodeSelector 固定调度）" vertex="1">
+          <mxGeometry height="384" width="1040" x="20" y="186" as="geometry" />
+        </mxCell>
+
+        <!-- Frontend -->
+        <mxCell id="frontend" parent="workers" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ECFDF3;strokeColor=#52B788;strokeWidth=1.5;fontColor=#1B1F24;" value="&lt;b&gt;[06-frontend.yaml] web-frontend&lt;/b&gt;&lt;br&gt;Deployment + Service (:80)&lt;br&gt;&lt;small&gt;Vue 3 + Nginx Alpine · SPA 回退 · 32~64Mi&lt;/small&gt;" vertex="1">
+          <mxGeometry height="80" width="270" x="24" y="54" as="geometry" />
+        </mxCell>
+
+        <!-- Gateway -->
+        <mxCell id="gateway" parent="workers" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#EEF4FF;strokeColor=#5B8DEF;strokeWidth=1.5;fontColor=#1B1F24;" value="&lt;b&gt;[05-gateway.yaml] gateway-service&lt;/b&gt;&lt;br&gt;Deployment + Service (:8080)&lt;br&gt;&lt;small&gt;Spring Cloud Gateway · JWT 校验 · 384~640Mi&lt;/small&gt;" vertex="1">
+          <mxGeometry height="80" width="320" x="340" y="54" as="geometry" />
+        </mxCell>
+
+        <!-- ConfigMap & Secret Box -->
+        <mxCell id="cfg_group" parent="workers" style="swimlane;startSize=26;rounded=1;fillColor=#FFFDF2;strokeColor=#E6C25A;strokeWidth=1.2;dashed=1;fontSize=12;fontStyle=1;fontColor=#7A5901;html=1;pointerEvents=0;" value="统一配置与密钥注入（envFrom）" vertex="1">
+          <mxGeometry height="288" width="290" x="724" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="configmap" parent="cfg_group" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#FFF9DB;strokeColor=#E6B800;fontColor=#1B1F24;" value="&lt;b&gt;[01-configmap.yaml]&lt;/b&gt;&lt;br&gt;ConfigMap: k3s-shop-config&lt;br&gt;&lt;small&gt;SPRING_PROFILES_ACTIVE=k8s&lt;br&gt;DB_HOST/PORT/NAME · 服务内部域名&lt;/small&gt;" vertex="1">
+          <mxGeometry height="96" width="256" x="17" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="secret" parent="cfg_group" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#FFF0F0;strokeColor=#E57373;fontColor=#1B1F24;" value="&lt;b&gt;[02-secret.example.yaml 模板]&lt;/b&gt;&lt;br&gt;Secret: k3s-shop-secret（命令行创建）&lt;br&gt;&lt;small&gt;DB_PASSWORD · JWT_SECRET（≥32位）&lt;br&gt;可选 regcred（私有仓库拉取凭据）&lt;/small&gt;" vertex="1">
+          <mxGeometry height="104" width="256" x="17" y="160" as="geometry" />
+        </mxCell>
+
+        <!-- Auth Service -->
+        <mxCell id="auth" parent="workers" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#EEF4FF;strokeColor=#5B8DEF;strokeWidth=1.5;fontColor=#1B1F24;" value="&lt;b&gt;[03-auth.yaml] auth-service&lt;/b&gt;&lt;br&gt;Deployment + Service (:8081)&lt;br&gt;&lt;small&gt;登录鉴权 / BCrypt / 签发 JWT · 320~512Mi&lt;br&gt;startup / readiness / liveness 探针&lt;/small&gt;" vertex="1">
+          <mxGeometry height="94" width="290" x="70" y="246" as="geometry" />
+        </mxCell>
+
+        <!-- Product Service -->
+        <mxCell id="product" parent="workers" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#EEF4FF;strokeColor=#5B8DEF;strokeWidth=1.5;fontColor=#1B1F24;" value="&lt;b&gt;[04-product.yaml] product-service&lt;/b&gt;&lt;br&gt;Deployment + Service (:8082)&lt;br&gt;&lt;small&gt;商品列表查询（5 条商品）· 320~512Mi&lt;br&gt;startup / readiness / liveness 探针&lt;/small&gt;" vertex="1">
+          <mxGeometry height="94" width="290" x="400" y="246" as="geometry" />
+        </mxCell>
+
+        <!-- Worker internal edges -->
+        <mxCell id="e_gw_auth" edge="1" parent="workers" source="gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1D4ED8;fontSize=11;defaultLabelBackgroundColor=page;" target="auth" value="/api/auth/** → http://auth-service:8081">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_gw_prod" edge="1" parent="workers" source="gateway" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#3B82F6;strokeWidth=1.5;fontColor=#1D4ED8;fontSize=11;defaultLabelBackgroundColor=page;" target="product" value="/api/products/** → http://product-service:8082">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cfg_gw" edge="1" parent="workers" source="cfg_group" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#D97706;fontColor=#92400E;fontSize=11;defaultLabelBackgroundColor=page;" target="gateway" value="envFrom 注入">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cfg_prod" edge="1" parent="workers" source="cfg_group" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#D97706;fontColor=#92400E;fontSize=11;defaultLabelBackgroundColor=page;" target="product" value="envFrom 注入">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Ingress to Frontend & Gateway -->
+        <mxCell id="e_ing_fe" edge="1" parent="cluster" source="ingress" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#16A34A;strokeWidth=1.5;fontColor=#15803D;fontSize=11;defaultLabelBackgroundColor=page;" target="frontend" value="path: / (Prefix)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ing_gw" edge="1" parent="cluster" source="ingress" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2563EB;strokeWidth=1.5;fontColor=#1D4ED8;fontSize=11;defaultLabelBackgroundColor=page;" target="gateway" value="path: /api (Prefix)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- External Cloud DB -->
+        <mxCell id="cloud" parent="1" style="swimlane;startSize=28;rounded=1;fillColor=#FAF7FF;strokeColor=#9F7AEA;strokeWidth=1.5;fontSize=12;fontStyle=1;fontColor=#1B1F24;html=1;pointerEvents=0;" value="外部 2G 云服务器（Ubuntu 24.04）" vertex="1">
+          <mxGeometry height="122" width="520" x="150" y="772" as="geometry" />
+        </mxCell>
+        <mxCell id="mysql" parent="cloud" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fontSize=13;fillColor=#F3EEFF;strokeColor=#805AD5;strokeWidth=1.5;fontColor=#1B1F24;" value="&lt;b&gt;MySQL 8.4.11（库：k3s_shop）&lt;/b&gt;&lt;br&gt;&lt;small&gt;:3306 · sys_user / product · HikariCP max=3&lt;/small&gt;" vertex="1">
+          <mxGeometry height="74" width="360" x="80" y="36" as="geometry" />
+        </mxCell>
+
+        <!-- Legend -->
+        <mxCell id="legend" parent="1" style="text;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=12;fontColor=#475569;html=1;" value="图例：实线 = 同步业务流量（HTTP / JDBC）   |   虚线 = 配置注入（ConfigMap/Secret）/ 镜像拉取 / 集群管理   |   所有业务 Pod 均配 RollingUpdate (maxSurge=0)" vertex="1">
+          <mxGeometry height="26" width="1080" x="40" y="914" as="geometry" />
+        </mxCell>
+
+        <!-- Outer Edges -->
+        <mxCell id="e_client_ing" edge="1" parent="1" source="client" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#16A34A;strokeWidth=1.8;fontColor=#15803D;fontSize=11;defaultLabelBackgroundColor=page;" target="ingress" value="HTTP :80">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_reg_workers" edge="1" parent="1" source="registry" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#64748B;strokeWidth=1.3;fontColor=#475569;fontSize=11;defaultLabelBackgroundColor=page;" target="workers" value="拉取 arm64 镜像（IfNotPresent）">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_auth_db" edge="1" parent="1" source="auth" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#7C3AED;strokeWidth=1.5;fontColor=#6D28D9;fontSize=11;defaultLabelBackgroundColor=page;" target="mysql" value="JDBC :3306">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prod_db" edge="1" parent="1" source="product" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#7C3AED;strokeWidth=1.5;fontColor=#6D28D9;fontSize=11;defaultLabelBackgroundColor=page;" target="mysql" value="JDBC :3306">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

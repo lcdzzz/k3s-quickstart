@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.env.local
+backend/**/target/
+frontend/node_modules/
+frontend/dist/
+*.log
+# 本地笔记与含敏感信息的文件
+k8s/1.txt
+**/.znote/
+*.bkp
+PLAN.md
+PHASE2_MANUAL.md

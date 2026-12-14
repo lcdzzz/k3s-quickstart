@@ -1,0 +1,4 @@
+# k3s 集群配置（SPRING_PROFILES_ACTIVE=k8s）
+logging:
+  level:
+    com.k3sshop: INFO

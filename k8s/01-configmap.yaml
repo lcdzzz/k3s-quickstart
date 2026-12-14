@@ -1,0 +1,14 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: k3s-shop-config
+  namespace: k3s-shop
+data:
+  SPRING_PROFILES_ACTIVE: "k8s"
+  DB_HOST: "<改成你的MySQL地址>"
+  DB_PORT: "3306"
+  DB_NAME: "k3s_shop"
+  DB_USERNAME: "root"
+  AUTH_SERVICE_URI: "http://auth-service:8081"
+  PRODUCT_SERVICE_URI: "http://product-service:8082"
